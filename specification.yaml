@@ -10,6 +10,11 @@ servers:
   kafka:
     host: kafka.example.invalid:9092
     protocol: kafka
+    bindings:
+      kafka:
+        schemaRegistryUrl: https://apicurio.apps.cluster-8gnkl.dyn.redhatworkshops.io/apis/registry/v3
+        schemaRegistryVendor: apicurio
+        bindingVersion: 0.5.0
     description: Client deployment supplies the Kafka broker; this contract does not provision it.
 channels:
   meals:
@@ -53,6 +58,8 @@ components:
       name: MealSelected
       headers: {$ref: '#/components/schemas/CloudEventHeaders'}
       payload: {$ref: '#/components/schemas/MealSelectedPayload'}
+      bindings:
+        kafka: {schemaIdLocation: header, bindingVersion: 0.5.0}
       examples:
         - name: selected-meal
           headers: {ce_specversion: '1.0', ce_id: event-004, ce_source: /meals, ce_type: flight.meal.selected}
