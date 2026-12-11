@@ -1,0 +1,21 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: meal-selection
+  title: meal-selection
+  description: meal-selection
+  annotations:
+    contract-first-idp.github.io/scm-provider: github
+    contract-first-idp.github.io/scm-host: github.com
+    contract-first-idp.github.io/domain-org: contract-first-kafka
+    contract-first-idp.github.io/domain-repo: demo-domain
+    contract-first-idp.github.io/repository-name: catering-meal-selection-api
+    contract-first-idp.github.io/schema-registry-group-id: io.github.contractfirstkafka.demo.catering
+    contract-first-idp.github.io/schema-registry-artifact-id: meal-selection
+spec:
+  type: asyncapi
+  lifecycle: production
+  owner: group:default/platform-maintainers
+  system: system:default/catering
+  definition:
+    $text: ./specification.yaml

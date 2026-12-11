@@ -1,0 +1,59 @@
+asyncapi: 3.1.0
+info:
+  title: Meal selection events
+  version: 1.0.0
+  description: Customer flight meal selection events with CloudEvents binary headers.
+  contact: {name: Airline domain maintainers}
+  license: {name: Apache-2.0}
+defaultContentType: application/json
+servers:
+  kafka:
+    host: kafka.example.invalid:9092
+    protocol: kafka
+    description: Client deployment supplies the Kafka broker; this contract does not provision it.
+channels:
+  meals:
+    address: flight.meals
+    servers: [{$ref: '#/servers/kafka'}]
+    messages:
+      selected: {$ref: '#/components/messages/MealSelected'}
+operations:
+  receiveMealSelections:
+    action: receive
+    channel: {$ref: '#/channels/meals'}
+    messages:
+      - {$ref: '#/channels/meals/messages/selected'}
+components:
+  schemas:
+    CloudEventHeaders:
+      type: object
+      required: [ce_specversion, ce_id, ce_source, ce_type]
+      properties:
+        ce_specversion: {type: string, const: '1.0'}
+        ce_id: {type: string}
+        ce_source: {type: string}
+        ce_type: {type: string}
+    MealSelectedPayload:
+      schemaFormat: application/schema+json;version=draft-07
+      schema:
+        $schema: http://json-schema.org/draft-07/schema#
+        title: MealSelected
+        type: object
+        required: [customerId, flightNumber, meals]
+        properties:
+          customerId: {type: string, minLength: 1}
+          flightNumber: {type: string, minLength: 1}
+          meals:
+            type: array
+            items:
+              type: string
+        additionalProperties: false
+  messages:
+    MealSelected:
+      name: MealSelected
+      headers: {$ref: '#/components/schemas/CloudEventHeaders'}
+      payload: {$ref: '#/components/schemas/MealSelectedPayload'}
+      examples:
+        - name: selected-meal
+          headers: {ce_specversion: '1.0', ce_id: event-004, ce_source: /meals, ce_type: flight.meal.selected}
+          payload: {customerId: CUST-9876, flightNumber: DL456, meals: [Vegetarian, Kosher]}
